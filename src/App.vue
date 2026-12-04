@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, shallowRef } from 'vue'
 import IslandMap from './IslandMap.vue'
 import ArtistPanel from './ArtistPanel.vue'
+import RecordStore from './RecordStore.vue'
 import { artists, event, zones, type ZoneId } from './data'
 import { useFavorites } from './useFavorites'
 
@@ -11,18 +12,36 @@ const view = shallowRef<'zone' | 'saved' | 'all'>('zone')
 const fallback = shallowRef(false)
 const expanded = shallowRef(false)
 const photo = shallowRef(false)
+const recordStoreOpen = shallowRef(false)
+let storeEntryTimer = 0
 const zone = computed(() => zones.find((item) => item.id === selected.value) ?? zones[0])
 const { saved, available, toggle } = useFavorites()
 const favoriteCount = computed(() => artists.filter((artist) => saved.value.has(artist.id)).length)
 
 function selectZone(id: ZoneId) {
+  window.clearTimeout(storeEntryTimer)
   selected.value = id
   cameraRequest.value++
   view.value = 'zone'
   expanded.value = true
+  if (id === 'record') {
+    if (fallback.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) openRecordStore()
+    else storeEntryTimer = window.setTimeout(openRecordStore, 480)
+  }
+}
+
+function openRecordStore() {
+  window.clearTimeout(storeEntryTimer)
+  recordStoreOpen.value = true
+}
+
+function setPhoto(active: boolean) {
+  if (active) window.clearTimeout(storeEntryTimer)
+  photo.value = active
 }
 
 function reset() {
+  window.clearTimeout(storeEntryTimer)
   selected.value = null
   cameraRequest.value++
   view.value = fallback.value ? 'all' : 'zone'
@@ -47,9 +66,12 @@ function closePanel() {
 }
 
 function toggleSavedPanel() {
+  window.clearTimeout(storeEntryTimer)
   if (view.value === 'saved' && expanded.value) closePanel()
   else openPanel('saved')
 }
+
+onBeforeUnmount(() => window.clearTimeout(storeEntryTimer))
 </script>
 
 <template>
@@ -74,11 +96,12 @@ function toggleSavedPanel() {
     <main class="port-layout">
       <IslandMap
         :selected="selected" :camera-request="cameraRequest" :photo="photo"
-        @pick="selectZone" @reset="reset" @unavailable="useFallback" @photo="photo = $event"
+        @pick="selectZone" @reset="reset" @unavailable="useFallback" @photo="setPhoto"
       />
       <ArtistPanel
         :zone="zone" :view="view" :saved="saved" :storage-available="available"
-        @toggle="toggle" @open-saved="openPanel('saved')" @open-all="openPanel('all')" @close="closePanel"
+        @toggle="toggle" @open-saved="openPanel('saved')" @open-all="openPanel('all')"
+        @close="closePanel" @open-record-store="openRecordStore"
       />
     </main>
 
@@ -94,4 +117,5 @@ function toggleSavedPanel() {
       </button>
     </nav>
   </div>
+  <RecordStore v-if="recordStoreOpen" :saved="saved" :storage-available="available" @toggle="toggle" @close="recordStoreOpen = false" />
 </template>

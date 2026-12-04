@@ -332,6 +332,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 .record-discovery { margin: 1rem 0; }
 .record-discovery > button { border: 1px solid #574733; background: #f7dfa5; border-radius: 3px; padding: 0.48rem 0.7rem; font-size: 0.85rem; font-weight: 750; }
 .record-discovery > button:hover { background: #f5ce79; }
+.record-discovery > .record-store-entry { display: block; margin-bottom: 0.48rem; color: #faf2e2; background: #6e4632; border-color: #6e4632; }
+.record-discovery > .record-store-entry:hover { background: #84543c; }
 .favorite {
   position: absolute;
   top: 0.46rem;
