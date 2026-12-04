@@ -23,27 +23,28 @@ export const zones: Zone[] = [
 export interface Artist {
   id: string
   name: string
+  country: '臺灣' | '日本' | '蒙古'
   zone: Exclude<ZoneId, 'plaza'>
   genre: string
   description: string
 }
 
 export const artists: Artist[] = [
-  { id: 'the-hu', name: 'The HU', zone: 'heavy', genre: '蒙古民謠金屬', description: '把呼麥、馬頭琴與失真吉他揉進厚重節拍，讓蒙古傳統聲響站在金屬樂的正中央。' },
-  { id: 'sim', name: 'SiM', zone: 'heavy', genre: '雷鬼龐克・重型搖滾', description: '在重型吉他底下埋進雷鬼的反拍，歌曲在鬆弛律動和猛烈爆發之間切換。' },
-  { id: 'obsess', name: 'OBSESS', zone: 'heavy', genre: '後硬核', description: '以緊湊的吉他、嘶吼與旋律交替推進，把情緒寫進強烈的節奏轉折。' },
-  { id: 'oral-cigarettes', name: 'THE ORAL CIGARETTES', zone: 'container', genre: '日本另類搖滾', description: '鋒利的貝斯線伴著戲劇化的歌聲，俐落的節奏通往讓人想跟唱的副歌。' },
-  { id: 'hump-back', name: 'Hump Back', zone: 'container', genre: '日本吉他搖滾', description: '來自大阪的三人樂團，用直接的吉他和歌詞寫下青春、日常與迷惘。' },
-  { id: 'tempalay', name: 'Tempalay', zone: 'container', genre: '迷幻・實驗搖滾', description: '復古的音色、扭曲的吉他與鬆動的鼓點，拼出難以預測的迷幻聲響。' },
-  { id: 'nonhuman', name: '非人物種', zone: 'container', genre: '臺灣獨立搖滾', description: '從吉他和節奏的摩擦感出發，讓粗礪的聲響與旋律留在同一個空間。' },
-  { id: 'gongguan', name: '公館青少年', zone: 'container', genre: '臺灣獨立搖滾', description: '把年輕時的混亂與不甘心寫成節拍明快、帶著龐克衝勁的歌。' },
-  { id: 'hung', name: '洪榮宏', zone: 'warehouse', genre: '台語流行', description: '溫厚而一開口就能認出的聲線，用台語唱出跨世代的情歌記憶。' },
-  { id: 'amazing-show-wang', name: '美秀集團 × 王識賢', zone: 'warehouse', genre: '獨立搖滾・台語流行', description: '美秀集團的台式搖滾遇上王識賢的台語歌聲，兩種熟悉的聲音在同一場演出交會。' },
-  { id: 'cosmospeople-su', name: '宇宙人 × 蘇慧倫', zone: 'warehouse', genre: '放克流行・華語流行', description: '宇宙人的輕快律動遇上蘇慧倫清亮的歌聲，讓不同年代的流行旋律併肩出現。' },
-  { id: 'i-m-wan-fang', name: '我是機車少女 × 萬芳', zone: 'warehouse', genre: '獨立流行・跨界合作', description: '我是機車少女的細碎節拍與合成器音色，遇上萬芳擅長說故事的歌聲。' },
-  { id: 'icyball', name: 'icyball 冰球樂團', zone: 'record', genre: '復古流行・靈魂', description: '從復古鍵盤、放克貝斯到甜中帶澀的副歌，把曖昧的心情放進可以跳舞的節奏。' },
-  { id: 'crow', name: '昏鴉', zone: 'record', genre: '獨立搖滾', description: '陰鬱的旋律與細膩的編曲，適合在熱鬧的港口找個安靜角落慢慢聽。' },
-  { id: 'fish-stick', name: '魚條', zone: 'record', genre: '臺灣獨立搖滾', description: '吉他聲裡留著旋律和空氣感，適合當作翻開臺灣獨立樂團歌單的下一首。' },
+  { id: 'the-hu', name: 'The HU', country: '蒙古', zone: 'heavy', genre: '蒙古民謠金屬', description: '把呼麥、馬頭琴與失真吉他揉進厚重節拍，讓蒙古傳統聲響站在金屬樂的正中央。' },
+  { id: 'sim', name: 'SiM', country: '日本', zone: 'heavy', genre: '雷鬼龐克・重型搖滾', description: '在重型吉他底下埋進雷鬼的反拍，歌曲在鬆弛律動和猛烈爆發之間切換。' },
+  { id: 'obsess', name: 'OBSESS', country: '臺灣', zone: 'heavy', genre: '後硬核', description: '以緊湊的吉他、嘶吼與旋律交替推進，把情緒寫進強烈的節奏轉折。' },
+  { id: 'oral-cigarettes', name: 'THE ORAL CIGARETTES', country: '日本', zone: 'container', genre: '日本另類搖滾', description: '鋒利的貝斯線伴著戲劇化的歌聲，俐落的節奏通往讓人想跟唱的副歌。' },
+  { id: 'hump-back', name: 'Hump Back', country: '日本', zone: 'container', genre: '日本吉他搖滾', description: '來自大阪的三人樂團，用直接的吉他和歌詞寫下青春、日常與迷惘。' },
+  { id: 'tempalay', name: 'Tempalay', country: '日本', zone: 'container', genre: '迷幻・實驗搖滾', description: '復古的音色、扭曲的吉他與鬆動的鼓點，拼出難以預測的迷幻聲響。' },
+  { id: 'nonhuman', name: '非人物種', country: '臺灣', zone: 'container', genre: '臺灣獨立搖滾', description: '從吉他和節奏的摩擦感出發，讓粗礪的聲響與旋律留在同一個空間。' },
+  { id: 'gongguan', name: '公館青少年', country: '臺灣', zone: 'container', genre: '臺灣獨立搖滾', description: '把年輕時的混亂與不甘心寫成節拍明快、帶著龐克衝勁的歌。' },
+  { id: 'hung', name: '洪榮宏', country: '臺灣', zone: 'warehouse', genre: '台語流行', description: '溫厚而一開口就能認出的聲線，用台語唱出跨世代的情歌記憶。' },
+  { id: 'amazing-show-wang', name: '美秀集團 × 王識賢', country: '臺灣', zone: 'warehouse', genre: '獨立搖滾・台語流行', description: '美秀集團的台式搖滾遇上王識賢的台語歌聲，兩種熟悉的聲音在同一場演出交會。' },
+  { id: 'cosmospeople-su', name: '宇宙人 × 蘇慧倫', country: '臺灣', zone: 'warehouse', genre: '放克流行・華語流行', description: '宇宙人的輕快律動遇上蘇慧倫清亮的歌聲，讓不同年代的流行旋律併肩出現。' },
+  { id: 'i-m-wan-fang', name: '我是機車少女 × 萬芳', country: '臺灣', zone: 'warehouse', genre: '獨立流行・跨界合作', description: '我是機車少女的細碎節拍與合成器音色，遇上萬芳擅長說故事的歌聲。' },
+  { id: 'icyball', name: 'icyball 冰球樂團', country: '臺灣', zone: 'record', genre: '復古流行・靈魂', description: '從復古鍵盤、放克貝斯到甜中帶澀的副歌，把曖昧的心情放進可以跳舞的節奏。' },
+  { id: 'crow', name: '昏鴉', country: '臺灣', zone: 'record', genre: '獨立搖滾', description: '陰鬱的旋律與細膩的編曲，適合在熱鬧的港口找個安靜角落慢慢聽。' },
+  { id: 'fish-stick', name: '魚條', country: '臺灣', zone: 'record', genre: '臺灣獨立搖滾', description: '吉他聲裡留著旋律和空氣感，適合當作翻開臺灣獨立樂團歌單的下一首。' },
 ]
 
 export const event = {

@@ -9,7 +9,7 @@ const props = defineProps<{
   saved: ReadonlySet<string>
   storageAvailable: boolean
 }>()
-const emit = defineEmits<{ toggle: [id: string]; openSaved: []; close: []; openAll: [] }>()
+const emit = defineEmits<{ toggle: [id: string]; openSaved: []; close: []; openAll: []; openRecordStore: [] }>()
 
 const recommendation = shallowRef<Artist | null>(null)
 const title = computed(() => props.view === 'saved' ? '我的收藏' : props.view === 'all' ? '已公布陣容' : props.zone.name)
@@ -43,6 +43,7 @@ function discover() {
       </div>
 
       <section v-if="isRecordStore" class="record-discovery" aria-label="唱片行隨機推薦">
+        <button class="record-store-entry" type="button" @click="emit('openRecordStore')">進入大港唱片行</button>
         <button type="button" @click="discover">{{ recommendation ? '再翻一張唱片' : '隨機翻一張唱片' }}</button>
         <p class="sr-only" role="status">{{ recommendation ? '本次推薦 ' + recommendation.name : '' }}</p>
         <ul v-if="recommendation" class="artist-list">
