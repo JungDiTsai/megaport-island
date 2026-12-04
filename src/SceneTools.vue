@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import type { IslandAudioState, IslandMix } from './audioSettings'
 import type { SceneMode } from './atmosphere'
-import { createHarborAudio } from './harborAudio'
+import AudioMixer from './AudioMixer.vue'
 
-const props = defineProps<{ mode: SceneMode; photo: boolean; savingPhoto: boolean }>()
-const emit = defineEmits<{ mode: [mode: SceneMode]; photo: [active: boolean]; download: [] }>()
+const props = defineProps<{
+  mode: SceneMode
+  photo: boolean
+  savingPhoto: boolean
+  mix: IslandMix
+  audioState: IslandAudioState
+  audioReady: boolean
+}>()
+const emit = defineEmits<{
+  mode: [mode: SceneMode]; photo: [active: boolean]; download: []
+  enableSound: []; audioMix: [mix: IslandMix]
+}>()
 const modes = [
   { id: 'day', label: '日間', icon: '☀' },
   { id: 'sunset', label: '夕陽', icon: '◒' },
@@ -12,25 +23,6 @@ const modes = [
 ] as const
 const openPhoto = useTemplateRef<HTMLButtonElement>('openPhoto')
 const closePhoto = useTemplateRef<HTMLButtonElement>('closePhoto')
-const audioEnabled = shallowRef(false)
-const audioBusy = shallowRef(false)
-const audioError = shallowRef(false)
-let audio: ReturnType<typeof createHarborAudio> | undefined
-
-async function toggleAudio() {
-  const enabled = !audioEnabled.value
-  audioBusy.value = true
-  audioError.value = false
-  try {
-    audio ??= createHarborAudio()
-    await audio.setEnabled(enabled)
-    audioEnabled.value = enabled
-  } catch {
-    audioError.value = true
-  } finally {
-    audioBusy.value = false
-  }
-}
 
 function onKeydown(event: KeyboardEvent) {
   if (!props.photo || event.key !== 'Escape') return
@@ -47,7 +39,6 @@ watch(() => props.photo, async (active) => {
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  audio?.dispose()
 })
 </script>
 
@@ -66,12 +57,9 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <div class="scene-modes scene-actions" role="group" aria-label="場景工具">
-        <button type="button" aria-label="港口環境音效" :aria-pressed="audioEnabled" :disabled="audioBusy" @click="toggleAudio">
-          <span aria-hidden="true">♪</span>{{ audioEnabled ? '靜音' : '音效' }}
-        </button>
+        <AudioMixer :mix="mix" :state="audioState" :ready="audioReady" @enable="emit('enableSound')" @mix="emit('audioMix', $event)" />
         <button ref="openPhoto" type="button" aria-label="拍照模式" @click="emit('photo', true)">拍照</button>
       </div>
-      <p v-if="audioError" class="scene-status" role="status">目前無法開啟港口音效</p>
     </template>
   </div>
 </template>

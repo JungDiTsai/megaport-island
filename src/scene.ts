@@ -1,18 +1,21 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { makeAtmosphere, makeWater } from './atmosphere'
+import { makeAtmosphere, makeWater, type SceneMode } from './atmosphere'
+import { defaultMix, type IslandAudioState, type IslandMix } from './audioSettings'
 import { zones, type ZoneId } from './data'
 import { makeHarbor } from './harbor'
+import { createHarborAudio } from './harborAudio'
 
 interface IslandOptions {
   canvas: HTMLCanvasElement
   onPick: (zone: ZoneId) => void
   onHover: (zone: ZoneId | null) => void
   onLost: () => void
+  onAudioState: (state: IslandAudioState) => void
   markers: ReadonlyMap<ZoneId, HTMLButtonElement>
 }
 
-export function createIsland({ canvas, onPick, onHover, onLost, markers }: IslandOptions) {
+export function createIsland({ canvas, onPick, onHover, onLost, onAudioState, markers }: IslandOptions) {
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
   if (!context) return null
 
@@ -53,6 +56,46 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
   controls.maxPolarAngle = Math.PI * 0.46
   controls.zoomToCursor = true
   controls.update()
+  const previousTarget = controls.target.clone()
+  const audioFocus = controls.target.clone()
+  let previousZoom = camera.zoom
+  let audio: ReturnType<typeof createHarborAudio> | undefined
+  let audioMix = defaultMix
+  let audioDucked = false
+  let sceneMode: SceneMode = 'day'
+
+  async function enableAudio() {
+    if (disposed) return
+    try {
+      if (!audio) {
+        audio = createHarborAudio(onAudioState, harbor.boatAudioAnchor)
+        audio.setMix(audioMix)
+        audio.setDucked(audioDucked)
+        audio.setMode(sceneMode)
+      }
+      await audio.enable(audioFocus, camera)
+    } catch {
+      audio?.dispose()
+      audio = undefined
+      if (!disposed) onAudioState('unavailable')
+    }
+  }
+
+  function setAudioMix(mix: IslandMix) {
+    audioMix = mix
+    audio?.setMix(mix)
+  }
+
+  function setAudioDucked(ducked: boolean) {
+    audioDucked = ducked
+    audio?.setDucked(ducked)
+  }
+
+  function setMode(mode: SceneMode) {
+    sceneMode = mode
+    atmosphere.setMode(mode)
+    audio?.setMode(mode)
+  }
 
   const hitMaterial = new T.MeshBasicMaterial()
   const hits = zones.map((zone) => {
@@ -187,6 +230,7 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
     const delta = previousTime ? Math.min((time - previousTime) / 1000, 0.1) : 0
     previousTime = time
     const reduce = reducedMotion.matches
+    const focusing = Boolean(flight)
     if (flight) {
       const close = camera.position.distanceToSquared(flight.position) < 0.0005 &&
         controls.target.distanceToSquared(flight.target) < 0.0005 && Math.abs(camera.zoom - flight.zoom) < 0.001
@@ -199,6 +243,11 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
       dirty = true
     }
     const moved = controls.update()
+    // OrbitControls shifts its target when zooming toward the cursor. That is a visual offset only.
+    if (focusing) audioFocus.copy(controls.target)
+    else if (camera.zoom === previousZoom) audioFocus.add(controls.target).sub(previousTarget)
+    previousTarget.copy(controls.target)
+    previousZoom = camera.zoom
     const markerUpdate = dirty || moved
     const animate = !reduce && time - lastRender >= 32
     if (!reduce) animationTime = (animationTime + delta) % 18
@@ -211,6 +260,7 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
       lastRender = time
       dirty = false
     }
+    audio?.update(audioFocus, camera, delta)
     wasReduced = reduce
     frame = requestAnimationFrame(draw)
   }
@@ -226,6 +276,7 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
     cancelAnimationFrame(frame)
     observer.disconnect()
     listeners.abort()
+    audio?.dispose()
     controls.dispose()
     const geometries = new Set<T.BufferGeometry>()
     const materials = new Set<T.Material>([hitMaterial])
@@ -264,5 +315,5 @@ export function createIsland({ canvas, onPick, onHover, onLost, markers }: Islan
     paintHighlight()
   }
 
-  return { navigate, highlight, setMode: atmosphere.setMode, setPhoto, capture, dispose }
+  return { navigate, highlight, setMode, setPhoto, capture, enableAudio, setAudioMix, setAudioDucked, dispose }
 }

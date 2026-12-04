@@ -95,7 +95,7 @@ onBeforeUnmount(() => window.clearTimeout(storeEntryTimer))
 
     <main class="port-layout">
       <IslandMap
-        :selected="selected" :camera-request="cameraRequest" :photo="photo"
+        :selected="selected" :camera-request="cameraRequest" :photo="photo" :store-open="recordStoreOpen"
         @pick="selectZone" @reset="reset" @unavailable="useFallback" @photo="setPhoto"
       />
       <ArtistPanel

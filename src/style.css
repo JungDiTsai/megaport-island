@@ -121,7 +121,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   color: #ffedce;
   background: #132635e8;
 }
-.scene-modes button {
+.scene-modes button, .island-mixer > summary {
   display: inline-flex;
   align-items: center;
   gap: 0.31rem;
@@ -135,12 +135,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   white-space: nowrap;
 }
 .scene-modes button span { font-size: 1.02rem; line-height: 1; }
-.scene-modes button:hover { background: #ffedce2e; }
+.scene-modes button:hover, .island-mixer > summary:hover { background: #ffedce2e; }
 .scene-modes button:disabled { opacity: 0.7; cursor: wait; }
 .scene-modes button[aria-pressed="true"] { background: #f7deaf; color: #24313c; }
 .island-map[data-scene-mode="sunset"] [aria-label="港區時段"] button[aria-pressed="true"] { background: #ffb98c; }
 .island-map[data-scene-mode="night"] [aria-label="港區時段"] button[aria-pressed="true"] { background: #cbd5ff; }
-.scene-status, .photo-error {
+.photo-error {
   position: absolute;
   right: 0;
   top: calc(100% + 0.25rem);
@@ -154,6 +154,50 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   font-size: 0.82rem;
 }
 .photo-error { top: 5.5rem; right: 1rem; }
+
+.island-mixer > summary { list-style: none; cursor: pointer; }
+.island-mixer > summary::-webkit-details-marker { display: none; }
+.island-mixer > summary:focus-visible { outline: 2px solid #ffc385; outline-offset: 3px; }
+.island-mixer > summary.is-audible { color: #ffd395; }
+.island-mixer[open] > summary { color: #233039; background: #f7deaf; }
+.island-map:has(.island-mixer[open]) { overflow: visible; z-index: 4; }
+.island-mixer-panel {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(288px, calc(100vw - 24px));
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  padding: 0.83rem;
+  border: 1px solid #dca576b8;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(0deg, #f5d9b104 0 1px, transparent 1px 4px),
+    linear-gradient(155deg, #29363a, #17252b);
+  box-shadow: 3px 12px 28px #111d26a8;
+}
+.island-mixer-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.island-mixer-heading h2 { margin: 0; color: #fff0cc; font-size: 1.04rem; font-weight: 850; }
+.island-mixer-panel .island-mixer-close { min-height: 26px; padding-inline: 0.42rem; font-size: 1rem; }
+.island-mixer-status { margin: 0.15rem 0 0.55rem; color: #e8c698; font-size: 0.8rem; }
+.island-mixer-actions { display: flex; gap: 0.46rem; margin-bottom: 0.5rem; }
+.island-mixer-actions button { border: 1px solid #e9bc83a0; }
+.island-mixer-panel .island-mixer-enable { background: #f3c68e; color: #202b31; }
+.island-mixer-panel .island-mixer-enable:hover { background: #ffdcaa; }
+.island-mixer-channel {
+  display: grid;
+  grid-template-columns: 4.45rem minmax(0, 1fr) 2.55rem;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  border-top: 1px solid #d3ac7a3b;
+  color: #ffebd0;
+  font-size: 0.82rem;
+}
+.island-mixer-channel input { width: 100%; margin: 0; accent-color: #f0aa70; cursor: pointer; }
+.island-mixer-channel input:focus-visible { outline: 2px solid #ffc385; outline-offset: 3px; }
+.island-mixer-value { text-align: right; color: #f1c88e; font: 0.75rem var(--mono); }
 @media (prefers-reduced-motion: reduce) {
   .map-shade { transition: none; }
 }
@@ -403,7 +447,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   .port-layout { position: relative; grid-template-columns: 1fr; }
   .map-title { top: 1.28rem; }
   .island-map:has(.scene-modes) .map-title { top: 3.65rem; }
-  .scene-modes button { min-height: 31px; padding-inline: 0.42rem; }
+  .scene-modes button, .island-mixer > summary { min-height: 31px; padding-inline: 0.42rem; }
   .scene-tools { gap: 0.32rem; }
   .map-title h1 { font-size: 3.05rem; }
   .map-title p:last-child { font-size: 0.8rem; }
@@ -461,7 +505,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   .fan-notice span { display: inline; }
   .saved-button { grid-area: 1 / 2; justify-self: end; }
   .festival { grid-row: 3; }
-  .scene-modes button { gap: 0.22rem; padding-inline: 0.35rem; }
+  .scene-modes button, .island-mixer > summary { gap: 0.22rem; padding-inline: 0.35rem; }
 }
 
 @media (pointer: coarse) {
