@@ -33,6 +33,10 @@ npm run preview
 
 若 Windows PowerShell 攔截 `npm.ps1`，可用 `npm.cmd` 執行相同指令。專案使用 Vite、Vue 3 Composition API、TypeScript、Three.js、OrbitControls、Vanilla CSS 和 LocalStorage。執行時所需資源隨專案提供。
 
+## GitHub Pages
+
+推送到 `main` 後，GitHub Actions 會使用 Node.js 24 安裝鎖定的依賴、執行型別檢查和建置，再發佈 `dist/`。也可以從儲存庫的 Actions 頁面選擇 **Deploy to GitHub Pages**，手動對 `main` 執行。 [大港島網站](https://jungditsai.github.io/megaport-island/) · [部署流程](.github/workflows/deploy-pages.yml)
+
 ## 三分鐘 Demo
 
 | 時間 | 操作 |
