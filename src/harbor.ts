@@ -458,5 +458,5 @@ export function makeHarbor() {
     moveWalkers(phase)
   }
 
-  return { root, setLights, animate }
+  return { root, setLights, animate, boatAudioAnchor: boats[0].group }
 }

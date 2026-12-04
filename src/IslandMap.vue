@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { readIslandMix, saveIslandMix, type IslandAudioState, type IslandMix } from './audioSettings'
 import type { SceneMode } from './atmosphere'
 import { zones, type ZoneId } from './data'
 import SceneTools from './SceneTools.vue'
 
-const props = defineProps<{ selected: ZoneId | null; cameraRequest: number; photo: boolean }>()
+const props = defineProps<{ selected: ZoneId | null; cameraRequest: number; photo: boolean; storeOpen: boolean }>()
 const emit = defineEmits<{ pick: [id: ZoneId]; reset: []; unavailable: []; photo: [active: boolean] }>()
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const map = useTemplateRef<HTMLElement>('map')
@@ -13,12 +14,25 @@ const unavailable = shallowRef(false)
 const mode = shallowRef<SceneMode>('day')
 const savingPhoto = shallowRef(false)
 const photoError = shallowRef(false)
+const mix = shallowRef(readIslandMix())
+const audioState = shallowRef<IslandAudioState>('idle')
+const audioReady = shallowRef(false)
 let island: ReturnType<typeof import('./scene').createIsland>
 let mounted = false
 
 function showFallback() {
   unavailable.value = true
   emit('unavailable')
+}
+
+function setMix(next: IslandMix) {
+  mix.value = next
+  saveIslandMix(next)
+  island?.setAudioMix(next)
+}
+
+function enableSound() {
+  void island?.enableAudio()
 }
 
 function setMode(next: SceneMode) {
@@ -68,9 +82,13 @@ onMounted(async () => {
       onPick: (id) => emit('pick', id),
       onHover: (id) => { hovered.value = id },
       onLost: showFallback,
+      onAudioState: (state) => { audioState.value = state },
     })
     if (!island) showFallback()
     else {
+      island.setAudioMix(mix.value)
+      island.setAudioDucked(props.storeOpen)
+      audioReady.value = true
       if (mode.value !== 'day') island.setMode(mode.value)
       if (props.selected) island.navigate(props.selected)
       if (props.photo) island.setPhoto(true)
@@ -83,6 +101,7 @@ onMounted(async () => {
 })
 
 watch(() => props.cameraRequest, () => island?.navigate(props.selected))
+watch(() => props.storeOpen, (active) => island?.setAudioDucked(active))
 onBeforeUnmount(() => {
   mounted = false
   island?.dispose()
@@ -102,7 +121,8 @@ onBeforeUnmount(() => {
 
     <SceneTools
       v-if="!unavailable" :mode="mode" :photo="photo" :saving-photo="savingPhoto"
-      @mode="setMode" @photo="togglePhoto" @download="downloadPhoto"
+      :mix="mix" :audio-state="audioState" :audio-ready="audioReady"
+      @mode="setMode" @photo="togglePhoto" @download="downloadPhoto" @enable-sound="enableSound" @audio-mix="setMix"
     />
     <p v-if="photo && photoError" class="photo-error" role="status">目前無法下載截圖，請再試一次。</p>
 
